@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Film Arşivim — Benzer Film Rehberi</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --bg-elev: #131722;
+      --bg-card: #171c29;
+      --bg-hover: #1d2435;
+      --border: #262e42;
+      --text: #eef1f7;
+      --text-muted: #98a2b8;
+      --accent: #e5a00d;
+      --accent-soft: rgba(229, 160, 13, 0.14);
+      --chip-bg: #22293d;
+      --chip-border: #313b56;
+      --similar-bg: rgba(96, 165, 250, 0.12);
+      --similar-border: rgba(96, 165, 250, 0.3);
+      --similar-text: #bfdbfe;
+      --radius: 12px;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    header.hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .stat-pill strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .controls {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: minmax(220px, 2fr) minmax(150px, 1fr) minmax(130px, 0.8fr) minmax(160px, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .control-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .control-group svg.icon {
+      position: absolute;
+      left: 12px;
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    input[type="search"],
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="search"] {
+      padding-left: 36px;
+    }
+
+    input[type="search"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    button.reset-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    button.reset-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .table-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .table-wrap {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    table.movies-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    table.movies-table thead {
+      background: #10141e;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.movies-table th {
+      padding: 13px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    table.movies-table th.sortable {
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    table.movies-table th.sortable:hover,
+    table.movies-table th.sorted {
+      color: var(--accent);
+    }
+
+    table.movies-table th .sort-ind {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 0.72rem;
+      opacity: 0.7;
+    }
+
+    table.movies-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.14s ease;
+    }
+
+    table.movies-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    table.movies-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    table.movies-table td {
+      padding: 14px;
+      vertical-align: top;
+      font-size: 0.9rem;
+    }
+
+    td.col-poster {
+      width: 88px;
+      min-width: 88px;
+    }
+
+    .poster-box {
+      width: 64px;
+      height: 96px;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #1d2333;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      flex-shrink: 0;
+    }
+
+    .poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-fallback {
+      padding: 6px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+      font-weight: 600;
+    }
+
+    td.col-title {
+      min-width: 170px;
+      max-width: 240px;
+    }
+
+    .movie-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    td.col-year {
+      width: 78px;
+      white-space: nowrap;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    td.col-genre {
+      min-width: 135px;
+      max-width: 190px;
+    }
+
+    td.col-cast {
+      min-width: 155px;
+      max-width: 210px;
+      color: #d6dceb;
+    }
+
+    .cast-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cast-list li {
+      font-size: 0.86rem;
+    }
+
+    td.col-synopsis {
+      min-width: 240px;
+      max-width: 390px;
+      color: #c9d1e3;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    td.col-similar {
+      min-width: 185px;
+      max-width: 250px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      display: inline-block;
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      color: #dbe2f0;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .similar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .similar-chip {
+      display: inline-block;
+      background: var(--similar-bg);
+      border: 1px solid var(--similar-border);
+      color: var(--similar-text);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .similar-chip:hover {
+      background: rgba(96, 165, 250, 0.24);
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--text);
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    /* Poster lightbox */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 999;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-content {
+      max-width: min(460px, 92vw);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-content img {
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-caption {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+    }
+
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Mobile compact card layout */
+    @media (max-width: 980px) {
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .controls .control-search {
+        grid-column: 1 / -1;
+      }
+
+      .controls .reset-btn {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .container {
+        padding: 16px 12px 48px;
+      }
+
+      .table-wrap {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+      }
+
+      table.movies-table,
+      table.movies-table thead,
+      table.movies-table tbody,
+      table.movies-table th,
+      table.movies-table td,
+      table.movies-table tr {
+        display: block;
+      }
+
+      table.movies-table thead {
+        display: none;
+      }
+
+      table.movies-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      table.movies-table tbody tr {
+        display: grid;
+        grid-template-columns: 88px 1fr;
+        grid-template-areas:
+          "poster title"
+          "poster year"
+          "poster genre"
+          "cast cast"
+          "synopsis synopsis"
+          "similar similar";
+        gap: 6px 14px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        box-shadow: var(--shadow);
+      }
+
+      table.movies-table tbody tr:hover {
+        background: var(--bg-card);
+      }
+
+      table.movies-table td {
+        padding: 0;
+        min-width: 0;
+        max-width: none;
+        width: auto;
+      }
+
+      td.col-poster {
+        grid-area: poster;
+      }
+
+      .poster-box {
+        width: 88px;
+        height: 132px;
+      }
+
+      td.col-title {
+        grid-area: title;
+        align-self: end;
+      }
+
+      .movie-title {
+        font-size: 1.06rem;
+        line-height: 1.25;
+      }
+
+      td.col-year {
+        grid-area: year;
+        font-size: 0.9rem;
+      }
+
+      td.col-genre {
+        grid-area: genre;
+        align-self: start;
+      }
+
+      td.col-cast {
+        grid-area: cast;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+
+      td.col-synopsis {
+        grid-area: synopsis;
+        margin-top: 6px;
+        font-size: 0.89rem;
+      }
+
+      td.col-similar {
+        grid-area: similar;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+
+      td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+      }
+
+      .cast-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+      }
+
+      .cast-list li::after {
+        content: ",";
+        color: var(--text-muted);
+      }
+
+      .cast-list li:last-child::after {
+        content: "";
+      }
+
+      .similar-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="brand">
+        <h1><span class="dot"></span>Film Arşivim</h1>
+        <p>Klasördeki filmlerin spoiler içermeyen özetleri ve popüler benzer film önerileri</p>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">Toplam: <strong id="stat-total">0</strong> film</div>
+        <div class="stat-pill">Gösterilen: <strong id="stat-shown">0</strong></div>
+        <div class="stat-pill">Güncelleme: <strong id="stat-updated">20.12.2026</strong></div>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Arama ve filtreler">
+      <div class="control-group control-search">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input id="search-input" type="search" placeholder="Film adı, oyuncu, benzer popüler film veya konu ara..." />
+      </div>
+
+      <div class="control-group">
+        <select id="genre-filter" aria-label="Türe göre filtrele">
+          <option value="">Tüm Türler</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <select id="year-filter" aria-label="Yıla göre filtrele">
+          <option value="">Tüm Yıllar</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <select id="sort-select" aria-label="Sıralama">
+          <option value="title-asc">Ad (A → Z)</option>
+          <option value="title-desc">Ad (Z → A)</option>
+          <option value="year-desc">Yıl (Yeni → Eski)</option>
+          <option value="year-asc">Yıl (Eski → Yeni)</option>
+        </select>
+      </div>
+
+      <button type="button" class="reset-btn" id="reset-btn">Temizle</button>
+    </section>
+
+    <div class="table-meta">
+      <span id="result-summary">Filmler yükleniyor...</span>
+      <span>Benzer film veya tür etiketine tıklayarak hızlıca filtreleyebilirsin</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="movies-table">
+        <thead>
+          <tr>
+            <th>Afiş</th>
+            <th class="sortable" data-sort="title">Film Adı <span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="year">Yıl <span class="sort-ind"></span></th>
+            <th>Tür</th>
+            <th>Oyuncular</th>
+            <th>Konu (Spoiler Yok)</th>
+            <th>Benzediği Popüler Filmler</th>
+          </tr>
+        </thead>
+        <tbody id="movies-tbody"></tbody>
+      </table>
+      <div class="empty-state" id="empty-state" style="display: none;">
+        <strong>Eşleşen film bulunamadı</strong>
+        Arama terimini veya filtreleri temizleyip tekrar dene.
+      </div>
+    </div>
+
+    <footer>
+      Movies/ klasöründen otomatik senkronize edildi &bull; Toplam 36 film &bull; 20.12.2026
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="poster-modal" role="dialog" aria-modal="true" aria-label="Afiş önizleme">
+    <div class="modal-content">
+      <img id="modal-img" src="" alt="" />
+      <div class="modal-caption" id="modal-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    const MOVIES = [
+  {
+    "id": "28-years-later-2025",
+    "source_path": "28 Years Later (2025) [2160p] [4K] [WEB] [5.1] [YTS.MX]/28.Years.Later.2025.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.MX].mkv",
+    "title": "28 Years Later",
+    "year": 2025,
+    "genres": [
+      "Korku",
+      "Gerilim",
+      "Bilim Kurgu"
+    ],
+    "cast": [
+      "Jodie Comer",
+      "Aaron Taylor-Johnson",
+      "Ralph Fiennes"
+    ],
+    "poster": "posters/28-years-later-2025.jpg",
+    "synopsis": "Öfke Virüsü salgınının üzerinden neredeyse otuz yıl geçmiş, bölge hâlâ sıkı bir karantina altında tutulmaktadır. Ana karaya tek ve ağır korunan bir geçitle bağlı ıssız bir adada yaşayan küçük bir topluluk, bu yeni düzende hayatta kalmaya çalışır. Genç Spike, ağır hastalanan annesi için tedavi aramak üzere ailesiyle birlikte tehlikeli ana karaya doğru zorlu bir yolculuğa çıkar.",
+    "similar": [
+      "28 Days Later (2002)",
+      "World War Z (2013)",
+      "A Quiet Place (2018)"
+    ]
+  },
+  {
+    "id": "carolina-caroline-2025",
+    "source_path": "Carolina Caroline (2025) [2160p] [4K] [WEB] [5.1] [YTS.GG - YTS.BZ]/Carolina.Caroline.2025.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.GG - YTS.BZ].mkv",
+    "title": "Carolina Caroline",
+    "year": 2025,
+    "genres": [
+      "Romantik",
+      "Suç",
+      "Gerilim"
+    ],
+    "cast": [
+      "Samara Weaving",
+      "Kyle Gallner",
+      "Kyra Sedgwick"
+    ],
+    "poster": "posters/carolina-caroline-2025.jpg",
+    "synopsis": "Teksas'ın kırsal bir kasabasında babasına bakarak sıradan bir hayat süren Caroline, karizmatik bir dolandırıcı olan Oliver ile tanışır. Oliver'ın küçük çaplı oyunlarından etkilenen Caroline ile aralarında tutkulu bir aşk başlar. İkili, Güneydoğu Amerika boyunca uzanan bir yol macerasına çıkarak küçük dolandırıcılıklardan yüksek riskli banka soygunlarına uzanan bir suç sarmalına sürüklenir.",
+    "similar": [
+      "Bonnie and Clyde (1967)",
+      "True Romance (1993)",
+      "Baby Driver (2017)"
+    ]
+  },
+  {
+    "id": "frozen-2013",
+    "source_path": "Frozen/Frozen.2013.mkv",
+    "title": "Frozen",
+    "year": 2013,
+    "genres": [
+      "Animasyon",
+      "Müzikal",
+      "Fantastik"
+    ],
+    "cast": [
+      "Kristen Bell",
+      "Idina Menzel",
+      "Jonathan Groff"
+    ],
+    "poster": "posters/frozen-2013.jpg",
+    "synopsis": "Korku ve buz büyüsü yüzünden krallığı sonsuz bir kışa hapseden Elsa, istemeden her şeyi geride bırakarak dağlara sığınır. Korkusuz kardeşi Anna, cesur bir dağ adamı ve sevimli bir kardan adamla birlikte Elsa'yı bulmak ve krallığı kurtarmak için zorlu bir yolculuğa çıkar. Bu macera, kardeşlik bağının ve gerçek sevginin gücünü sınayan büyülü bir sınava dönüşür.",
+    "similar": [
+      "Tangled (2010)",
+      "Moana (2016)",
+      "Brave (2012)"
+    ]
+  },
+  {
+    "id": "frozen-ii-2019",
+    "source_path": "Frozen/Frozen.II.2019.mkv",
+    "title": "Frozen II",
+    "year": 2019,
+    "genres": [
+      "Animasyon",
+      "Müzikal",
+      "Fantastik"
+    ],
+    "cast": [
+      "Kristen Bell",
+      "Idina Menzel",
+      "Jonathan Groff"
+    ],
+    "poster": "posters/frozen-ii-2019.jpg",
+    "synopsis": "Kraliçe Elsa, kendisine seslenen gizemli bir çağrıyı duymaya başlar ve güçlerinin kaynağını keşfetme arzusu duyar. Anna, Kristoff, Olaf ve Sven ile birlikte Arendelle'in sınırlarının ötesindeki büyülü ormana doğru tehlikeli bir yolculuğa çıkarlar. Bu keşif, geçmişin sırlarını aydınlatırken krallıklarının geleceğini de derinden etkileyecektir.",
+    "similar": [
+      "Frozen (2013)",
+      "Moana (2016)",
+      "Encanto (2021)"
+    ]
+  },
+  {
+    "id": "happyend-2024",
+    "source_path": "Happyend (2024) [1080p] [BluRay] [5.1] [YTS.LT]/film.mp4",
+    "title": "Happyend",
+    "year": 2024,
+    "genres": [
+      "Dram",
+      "Bilim Kurgu"
+    ],
+    "cast": [
+      "Hayato Kurihara",
+      "Yukito Hidaka",
+      "Yuta Hayashi"
+    ],
+    "poster": "posters/happyend-2024.jpg",
+    "synopsis": "Yakın gelecekteki Tokyo'da büyük bir deprem korkusu ve artan siyasi gerilim gölgesinde lise son sınıf öğrencisi bir grup arkadaş, elektronik müzik ve küçük şakalarla günlerini geçirir. Okul müdürüne yapılan bir şakanın ardından yönetimin yapay zekâ destekli katı bir gözetim sistemi kurması her şeyi değiştirir. Yakın dostlar Yuta ve Kou, artan baskı ve toplumsal önyargılar karşısında farklı yollar seçerken arkadaşlıkları zorlu bir sınavdan geçer.",
+    "similar": [
+      "Kids Return (1996)",
+      "La Haine (1995)",
+      "Monster (2023)"
+    ]
+  },
+  {
+    "id": "heart-of-the-beast-2026",
+    "source_path": "Heart Of The Beast (2026) [2160p] [4K] [WEB] [5.1] [YTS.GG - YTS.BZ]/Heart Of The Beast 2026.mkv",
+    "title": "Heart of the Beast",
+    "year": 2026,
+    "genres": [
+      "Aksiyon",
+      "Macera",
+      "Gerilim"
+    ],
+    "cast": [
+      "Brad Pitt",
+      "J.K. Simmons",
+      "Anna Lambe"
+    ],
+    "poster": "posters/heart-of-the-beast-2026.jpg",
+    "synopsis": "Emekli özel kuvvetler askeri James Belmont ile sadık savaş köpeği Odin, deniz uçağının Alaska'nın dondurucu ve vahşi doğasına düşmesinin ardından mahsur kalır. Sert iklim koşulları, tehlikeli yaban hayatı ve yaralanmalarla mücadele eden ikili, hayatta kalmak için zorlu bir yürüyüşe çıkar. Bu amansız yolculukta tek dayanakları eğitimleri, içgüdüleri ve aralarındaki sarsılmaz bağ olacaktır.",
+    "similar": [
+      "The Revenant (2015)",
+      "The Grey (2011)",
+      "I Am Legend (2007)"
+    ]
+  },
+  {
+    "id": "hell-or-high-water-2016",
+    "source_path": "Hell Or High Water (2016) [2160p] [4K] [BluRay] [5.1] [YTS.MX]/Hell.Or.High.Water.2016.2160p.4K.BluRay.x265.10bit.AAC5.1-[YTS.MX].mkv",
+    "title": "Hell or High Water",
+    "year": 2016,
+    "genres": [
+      "Western",
+      "Suç",
+      "Dram"
+    ],
+    "cast": [
+      "Chris Pine",
+      "Ben Foster",
+      "Jeff Bridges"
+    ],
+    "poster": "posters/hell-or-high-water-2016.jpg",
+    "synopsis": "Batı Teksas'ta aile çiftliklerini hacizden kurtarmak isteyen iki kardeş, aynı bankanın küçük şubelerini hedef alan planlı bir dizi soyguna girişir. Fedakâr baba Toby ve öfkeli sabıkalı ağabeyi Tanner, izlerini kaybettirmek için küçük banknotlarla hareket etmeye özen gösterir. Emekliliği yaklaşan tecrübeli Teksas Korucusu Marcus Hamilton ve ortağı ise kardeşlerin peşine düşerek kaçınılmaz bir hesaplaşmaya doğru ilerler.",
+    "similar": [
+      "No Country for Old Men (2007)",
+      "Sicario (2015)",
+      "Wind River (2017)"
+    ]
+  },
+  {
+    "id": "hot-milk-2025",
+    "source_path": "Hot Milk (2025) [2160p] [4K] [WEB] [5.1] [YTS.MX]/film.mkv",
+    "title": "Hot Milk",
+    "year": 2025,
+    "genres": [
+      "Dram"
+    ],
+    "cast": [
+      "Emma Mackey",
+      "Fiona Shaw",
+      "Vicky Krieps"
+    ],
+    "poster": "posters/hot-milk-2025.jpg",
+    "synopsis": "Yirmi yılı aşkın süredir gizemli bir hastalık nedeniyle tekerlekli sandalyede yaşayan annesi Rose'un bakımını üstlenen Sofia, tedavi umuduyla onunla birlikte İspanya'nın yakıcı kıyısı Almería'ya gider. Gizemli bir doktorun kliniğinde çare ararlarken boğucu sıcak altında bastırılmış gerilimler ve bağımlı anne-kız ilişkisi çatırdamaya başlar. Özgür ruhlu gezgin Ingrid ile tanışması ise Sofia'da kendi kimliğini ve özgürlüğünü keşfetme arzusunu uyandırır.",
+    "similar": [
+      "Call Me by Your Name (2017)",
+      "The Lost Daughter (2021)",
+      "Portrait of a Lady on Fire (2019)"
+    ]
+  },
+  {
+    "id": "how-to-rob-a-bank-2026",
+    "source_path": "How To Rob A Bank (2026) [2160p] [4K] [WEB] [5.1] [YTS.GG - YTS.BZ]/How.To.Rob.A.Bank.2026.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.GG - YTS.BZ].mkv",
+    "title": "How to Rob a Bank",
+    "year": 2026,
+    "genres": [
+      "Aksiyon",
+      "Komedi",
+      "Suç"
+    ],
+    "cast": [
+      "Nicholas Hoult",
+      "Zoë Kravitz",
+      "Anna Sawai"
+    ],
+    "poster": "posters/how-to-rob-a-bank-2026.jpg",
+    "synopsis": "Sosyal medyayı ustalıkla kullanan bir soygun ekibi, cesur banka soygunlarını canlı yayınlayarak milyonlarca izleyiciye ulaşır ve kendilerini sistem karşıtı modern figürler olarak konumlandırır. Viral ünleri hızla büyürken tecrübeli bir FBI ajanı ve zeki bir yazılım mühendisi onları durdurmak için güçlerini birleştirir. Spot ışıklarından çekilmek istemeyen ekip, bugüne kadarki en iddialı ve tehlikeli soygunları için hazırlık yapar.",
+    "similar": [
+      "Baby Driver (2017)",
+      "Now You See Me (2013)",
+      "Ocean's Eleven (2001)"
+    ]
+  },
+  {
+    "id": "i-know-what-you-did-last-summer-2025",
+    "source_path": "I Know What You Did Last Summer (2025) [2160p] [4K] [WEB] [5.1] [YTS.MX]/I.Know.What.You.Did.Last.Summer.2025.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.MX].mkv",
+    "title": "I Know What You Did Last Summer",
+    "year": 2025,
+    "genres": [
+      "Korku",
+      "Gizem",
+      "Gerilim"
+    ],
+    "cast": [
+      "Madelyn Cline",
+      "Chase Sui Wonders",
+      "Jonah Hauer-King"
+    ],
+    "poster": "posters/i-know-what-you-did-last-summer-2025.jpg",
+    "synopsis": "Orijinal katliamdan yirmi yedi yıl sonra Southport kasabasındaki yeni bir arkadaş grubu, kazara ölümcül bir trafik kazasına sebep olur ve bu sırrı sonsuza dek saklamaya yemin eder. Ancak bir yıl geçmeden kancalı ve gizemli bir katil onları tek tek avlamaya başlar. Hayatta kalmak isteyen gençler, geçmişin kâbusunu çözmek için 1997 olaylarından kurtulan eski isimlerden yardım almak zorunda kalır.",
+    "similar": [
+      "I Know What You Did Last Summer (1997)",
+      "Scream (1996)",
+      "Scream (2022)"
+    ]
+  },
+  {
+    "id": "kung-fury-2015",
+    "source_path": "Kung Fury (2015) [1080p] [BluRay] [YTS.BZ]/Kung.Fury.2015.1080p.BluRay.x264.AAC-[YTS.BZ].mp4",
+    "title": "Kung Fury",
+    "year": 2015,
+    "genres": [
+      "Aksiyon",
+      "Komedi",
+      "Kısa Film"
+    ],
+    "cast": [
+      "David Sandberg",
+      "Jorma Taccone",
+      "Leopold Nilsson"
+    ],
+    "poster": "posters/kung-fury-2015.jpg",
+    "synopsis": "1985'te geçen bu absürt retro aksiyon filminde, doğaüstü dövüş yeteneklerine sahip Miami polisi Kung Fury, zaman yolculuğu yaparak polis merkezini basan Adolf Hitler'in peşine düşer. Bir bilgisayar korsanının zaman makinesiyle İkinci Dünya Savaşı'na gitmek isterken yaşanan bir aksilik onu Viking Çağı'na savurur. Kung Fury, günü kurtarmak için dinozorlardan tanrılara uzanan çılgın bir yolculukta Nazilere karşı savaşır.",
+    "similar": [
+      "Turbo Kid (2015)",
+      "Deadpool (2016)",
+      "Hot Fuzz (2007)"
+    ]
+  },
+  {
+    "id": "lisa-frankenstein-2024",
+    "source_path": "Lisa Frankenstein (2024) [2160p] [4K] [WEB] [5.1] [YTS.MX]/Lisa.Frankenstein.2024.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.MX].mkv",
+    "title": "Lisa Frankenstein",
+    "year": 2024,
+    "genres": [
+      "Komedi",
+      "Korku",
+      "Romantik"
+    ],
+    "cast": [
+      "Kathryn Newton",
+      "Cole Sprouse",
+      "Liza Soberano"
+    ],
+    "poster": "posters/lisa-frankenstein-2024.jpg",
+    "synopsis": "1989 yılında annesinin kaybıyla boğuşan dışlanmış ve gotik genç kız Lisa, şiddetli bir fırtına sırasında bozuk bir solaryum makinesiyle Viktorya döneminden kalma yakışıklı bir cesedi yanlışlıkla diriltir. Lisa, bu gizemli ve sessiz yaratığı hayallerindeki erkeğe dönüştürmeye karar verir. İkili, eksik parçaları tamamlamaya çalışırken tuhaf, karanlık ve absürt bir romantik maceraya atılır.",
+    "similar": [
+      "Jennifer's Body (2009)",
+      "Warm Bodies (2013)",
+      "Beetlejuice (1988)"
+    ]
+  },
+  {
+    "id": "m3gan-2-0-2025",
+    "source_path": "M3GAN 2.0 (2025) [1080p] [WEBRip] [x265] [10bit] [5.1] [YTS.MX]/film.mp4",
+    "title": "M3GAN 2.0",
+    "year": 2025,
+    "genres": [
+      "Bilim Kurgu",
+      "Aksiyon",
+      "Gerilim"
+    ],
+    "cast": [
+      "Allison Williams",
+      "Violet McGraw",
+      "Ivanna Sakhno"
+    ],
+    "poster": "posters/m3gan-2-0-2025.jpg",
+    "synopsis": "İlk olayların üzerinden iki yıl geçmiştir ve Gemma, yapay zekâ düzenlemelerini savunan ünlü bir yazara dönüşmüştür. Ancak M3GAN'ın teknolojisi çalınarak AMELIA adlı askeri düzeyde, ölümcül bir android üretilir ve kontrolden çıkar. İnsanlığı bekleyen büyük tehdidi durdurmak için Gemma ve yeğeni Cady, M3GAN'ı daha gelişmiş bir sürümle yeniden hayata döndürmek zorunda kalır.",
+    "similar": [
+      "M3GAN (2022)",
+      "Terminator 2: Judgment Day (1991)",
+      "Ex Machina (2014)"
+    ]
+  },
+  {
+    "id": "tangerines-2013",
+    "source_path": "Tangerines (2013) [1080p] [BluRay] [5.1] [YTS.MX]/Tangerines.2013.1080p.BluRay.x264.AAC5.1-[YTS.MX].mp4",
+    "title": "Mandariinid",
+    "year": 2013,
+    "genres": [
+      "Dram",
+      "Savaş"
+    ],
+    "cast": [
+      "Lembit Ulfsak",
+      "Giorgi Nakashidze",
+      "Elmo Nüganen"
+    ],
+    "poster": "posters/tangerines-2013.jpg",
+    "synopsis": "1992-1993 Abhazya Savaşı sırasında neredeyse herkesin terk ettiği bir Estonya köyünde, yaşlı marangoz Ivo ve mandalina bahçesi sahibi komşusu Margus geride kalır. Evlerinin önünde çıkan bir çatışmadan sonra Ivo, düşman taraflardan iki ağır yaralı askeri evine alarak iyileştirmeye başlar. Aynı çatı altında yaşamaya zorlanan bu iki düşman, savaşın anlamsızlığı ve ortak insanlıklarıyla yüzleşir.",
+    "similar": [
+      "No Man's Land (2001)",
+      "Life Is Beautiful (1997)",
+      "All Quiet on the Western Front (2022)"
+    ]
+  },
+  {
+    "id": "motor-city-2025",
+    "source_path": "Motor City (2025) [2160p] [4K] [WEB] [5.1] [YTS.GG - YTS.BZ]/Motor.City.2025.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.GG - YTS.BZ].mkv",
+    "title": "Motor City",
+    "year": 2025,
+    "genres": [
+      "Aksiyon",
+      "Suç",
+      "Gerilim"
+    ],
+    "cast": [
+      "Alan Ritchson",
+      "Shailene Woodley",
+      "Ben Foster"
+    ],
+    "poster": "posters/motor-city-2025.jpg",
+    "synopsis": "1970'lerin Detroit'inde geçen hikâyede, oto işçisi John Miller acımasız bir gangsterin sevgilisine âşık olunca hayatı altüst olur. İşlemediği bir suçtan hapse atılan Miller, yıllar sonra özgürlüğüne kavuşur. Kaybettiği her şeyi geri almak için amansız ve yüksek tempolu bir intikam yolculuğuna çıkar.",
+    "similar": [
+      "Drive (2011)",
+      "John Wick (2014)",
+      "The Crow (1994)"
+    ]
+  },
+  {
+    "id": "no-other-choice-2025",
+    "source_path": "No Other Choice (2025) [2160p] [4K] [WEB] [5.1] [YTS.BZ]/No.Other.Choice.2025.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.BZ].mkv",
+    "title": "No Other Choice",
+    "year": 2025,
+    "genres": [
+      "Gerilim",
+      "Komedi",
+      "Suç"
+    ],
+    "cast": [
+      "Lee Byung-hun",
+      "Son Ye-jin",
+      "Park Hee-soon"
+    ],
+    "poster": "posters/no-other-choice-2025.jpg",
+    "synopsis": "Yirmi beş yıldır aynı kağıt fabrikasında çalışan Man-su, aniden işten çıkarılınca ailesinin konforlu hayatı büyük bir tehlikeye girer. Daralan iş piyasasında umutsuzca yeni bir iş arayan Man-su, köşeye sıkıştığını hisseder. Mevcut düzenini korumak için rakiplerini tek tek saf dışı bırakmaya dayanan karanlık ve çılgınca bir plan kurar.",
+    "similar": [
+      "Parasite (2019)",
+      "American Psycho (2000)",
+      "Oldboy (2003)"
+    ]
+  },
+  {
+    "id": "ready-or-not-here-i-come-2026",
+    "source_path": "Ready Or Not Here I Come (2026) [2160p] [4K] [WEB] [5.1] [YTS.BZ]/Ready.Or.Not.Here.I.Come.2026.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.BZ].mkv",
+    "title": "Ready or Not 2: Here I Come",
+    "year": 2026,
+    "genres": [
+      "Korku",
+      "Gerilim",
+      "Komedi"
+    ],
+    "cast": [
+      "Samara Weaving",
+      "Kathryn Newton",
+      "Sarah Michelle Gellar"
+    ],
+    "poster": "posters/ready-or-not-here-i-come-2026.jpg",
+    "synopsis": "Le Domas ailesinin kanlı düğün oyunundan sağ kurtulan Grace, hastanede uzaklaştığı kız kardeşi Faith ile yeniden bir araya gelir. Ancak hayatta kalması, dünyayı yöneten gizli Konsey'e bağlı dört güçlü ailenin katıldığı çok daha büyük ve ölümcül bir oyunu tetikler. Kardeşini de yanında sürükleyen Grace, bu kez küresel bir hayatta kalma mücadelesi vermek zorundadır.",
+    "similar": [
+      "Ready or Not (2019)",
+      "The Hunt (2020)",
+      "Knives Out (2019)"
+    ]
+  },
+  {
+    "id": "redux-redux-2025",
+    "source_path": "Redux Redux (2025) [2160p] [4K] [WEB] [5.1] [YTS.BZ]/Redux.Redux.2025.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.BZ].mkv",
+    "title": "Redux Redux",
+    "year": 2025,
+    "genres": [
+      "Bilim Kurgu",
+      "Gerilim"
+    ],
+    "cast": [
+      "Michaela McManus",
+      "Stella Marcus",
+      "Jeremy Holm"
+    ],
+    "poster": "posters/redux-redux-2025.jpg",
+    "synopsis": "Kızı vahşice öldürülen Irene, paralel evrenler arasında geçiş yapmasını sağlayan bir makineyle katilin farklı versiyonlarının peşine düşer. Bir boyutta aynı katilin hedefindeki genç kaçak Mia'yı kurtarınca ikili arasında sarsıcı bir bağ kurulur. Sonsuz intikam döngüsü derinleştikçe Irene'in insanlığı ve gerçeklik algısı büyük bir sınavdan geçer.",
+    "similar": [
+      "Looper (2012)",
+      "Everything Everywhere All at Once (2022)",
+      "Source Code (2011)"
+    ]
+  },
+  {
+    "id": "relay-2024",
+    "source_path": "Relay (2024) [2160p] [4K] [WEB] [5.1] [YTS.MX]/Relay.2024.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.MX].mkv",
+    "title": "Relay",
+    "year": 2024,
+    "genres": [
+      "Gerilim",
+      "Suç"
+    ],
+    "cast": [
+      "Riz Ahmed",
+      "Lily James",
+      "Sam Worthington"
+    ],
+    "poster": "posters/relay-2024.jpg",
+    "synopsis": "New York'ta yaşayan Ash, yozlaşmış şirketleri ifşa etmek isteyen ihbarcıları koruyan ve izini kaybettirmek için yalnızca özel iletişim hatları kullanan bir arabulucudur. Bir biyoteknoloji şirketinin tehlikeli sırlarına sahip Sarah'nın yardım istemesiyle Ash, kendi katı güvenlik kurallarını esnetmek zorunda kalır. Şirketin kiralık ajanları peşlerine düşünce nefes kesen bir kedi-fare oyunu başlar.",
+    "similar": [
+      "Michael Clayton (2007)",
+      "The Bourne Identity (2002)",
+      "Nightcrawler (2014)"
+    ]
+  },
+  {
+    "id": "send-help-2026",
+    "source_path": "Send Help (2026) [2160p] [4K] [BluRay] [5.1] [YTS.BZ]/Send.Help.2026.2160p.4K.BluRay.x265.10bit.AAC5.1-[YTS.BZ].mkv",
+    "title": "Send Help",
+    "year": 2026,
+    "genres": [
+      "Korku",
+      "Gerilim",
+      "Komedi"
+    ],
+    "cast": [
+      "Rachel McAdams",
+      "Dylan O'Brien",
+      "Dennis Haysbert"
+    ],
+    "poster": "posters/send-help-2026.jpg",
+    "synopsis": "Hak ettiği terfiyi haksız yere yeni CEO Bradley tarafından elinden alınan şirket stratejisti Linda, kendini çıkmaz bir pozisyonda bulur. Bir uçak kazasından sağ kurtulan tek kişiler olarak ıssız bir adaya düştüklerinde ise roller tamamen değişir. Hayatta kalmak için birbirlerine muhtaç kalan ikili arasında karanlık mizah dolu amansız bir güç savaşı başlar.",
+    "similar": [
+      "Triangle of Sadness (2022)",
+      "Cast Away (2000)",
+      "The Menu (2022)"
+    ]
+  },
+  {
+    "id": "sorry-baby-2025",
+    "source_path": "Sorry Baby (2025) [2160p] [4K] [WEB] [5.1] [YTS.MX]/film.mkv",
+    "title": "Sorry, Baby",
+    "year": 2025,
+    "genres": [
+      "Dram",
+      "Komedi"
+    ],
+    "cast": [
+      "Eva Victor",
+      "Naomi Ackie",
+      "Lucas Hedges"
+    ],
+    "poster": "posters/sorry-baby-2025.jpg",
+    "synopsis": "New England'daki sakin bir üniversite kasabasında yaşayan edebiyat profesörü Agnes, geçmişte yaşadığı sarsıcı bir travmanın ardından kendini duygusal olarak donmuş hisseder. En yakın arkadaşı Lydie'nin hayatındaki yeni bir dönüm noktasıyla çıkagelmesi, Agnes'in durağan dünyasını hafifçe sarsar. Yıllara yayılan bu içten ve keskin mizahlı hikâye, iyileşmenin yavaş ve insani doğasını ele alır.",
+    "similar": [
+      "Frances Ha (2012)",
+      "The Worst Person in the World (2021)",
+      "Lady Bird (2017)"
+    ]
+  },
+  {
+    "id": "soudain-seuls-2023",
+    "source_path": "Soudain Seuls (2023) [NORDIC] [1080p] [WEBRip] [5.1] [YTS.MX]/Soudain.Seuls.2023.NORDIC.1080p.WEBRip.x264.AAC5.1-[YTS.MX].mp4",
+    "title": "Soudain seuls",
+    "year": 2023,
+    "genres": [
+      "Gerilim",
+      "Macera",
+      "Dram"
+    ],
+    "cast": [
+      "Gilles Lellouche",
+      "Mélanie Thierry"
+    ],
+    "poster": "posters/soudain-seuls-2023.jpg",
+    "synopsis": "İlişkilerini tazelemek için dünya turuna çıkan Ben ve Laura çifti, Antarktika yakınlarında ıssız bir adayı keşfetmek üzere demir atar. Gece bastıran şiddetli fırtınada eski bir balina istasyonuna sığınan çift, sabah döndüklerinde teknelerinin ortadan kaybolduğunu fark eder. Sert kış koşulları yaklaşırken hem doğaya hem de ilişkilerindeki çatlaklara karşı amansız bir hayatta kalma mücadelesi verirler.",
+    "similar": [
+      "The Revenant (2015)",
+      "All Is Lost (2013)",
+      "The Shallows (2016)"
+    ]
+  },
+  {
+    "id": "street-fighter-2026",
+    "source_path": "Street Fighter (2026) [2160p] [4K] [WEB] [5.1] [YTS.GG - YTS.BZ]/Street.Fighter.2026.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.GG - YTS.BZ].mkv",
+    "title": "Street Fighter",
+    "year": 2026,
+    "genres": [
+      "Aksiyon",
+      "Macera",
+      "Fantastik"
+    ],
+    "cast": [
+      "Andrew Koji",
+      "Noah Centineo",
+      "Callina Liang"
+    ],
+    "poster": "posters/street-fighter-2026.jpg",
+    "synopsis": "1993 yılında geçen filmde, yolları ayrılmış dövüş ustaları Ryu ve Ken Masters, gizemli Chun-Li tarafından Dünya Savaşçısı Turnuvası için yeniden bir araya getirilir. Acımasız dövüşlerin ardında diktatör M. Bison'ın yönettiği karanlık bir komplo yatmaktadır. Kahramanlarımız hem küresel bir tehdide hem de kendi geçmişleriyle yüzleşmek zorunda kalır.",
+    "similar": [
+      "Mortal Kombat (2021)",
+      "Shang-Chi and the Legend of the Ten Rings (2021)",
+      "Bloodsport (1988)"
+    ]
+  },
+  {
+    "id": "teenage-sex-and-death-at-camp-miasma-2026",
+    "source_path": "Teenage Sex And Death At Camp Miasma (2026) [2160p] [4K] [WEB] [5.1] [YTS.GG - YTS.BZ]/Teenage.Sex.And.Death.At.Camp.Miasma.2026.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.GG - YTS.BZ].mkv",
+    "title": "Teenage Sex and Death at Camp Miasma",
+    "year": 2026,
+    "genres": [
+      "Korku",
+      "Komedi",
+      "Gerilim"
+    ],
+    "cast": [
+      "Hannah Einbinder",
+      "Gillian Anderson",
+      "Jack Haven"
+    ],
+    "poster": "posters/teenage-sex-and-death-at-camp-miasma-2026.jpg",
+    "synopsis": "Genç ve hırslı bağımsız yönetmen Kris, yıllar içinde gözden düşmüş kült bir 80'ler korku serisi olan Camp Miasma'yı yeniden canlandırmak üzere görevlendirilir. Projeye derinlik katmak isteyen Kris, orijinal filmlerin inzivaya çekilmiş efsanevi yıldızı Billy Presley ile iletişime geçer. Profesyonel bir görüşme olarak başlayan bu buluşma, kısa sürede gerçeklik ile kurgu arasındaki sınırların bulanıklaştığı karanlık bir takıntıya dönüşür.",
+    "similar": [
+      "I Saw the TV Glow (2024)",
+      "Scream (1996)",
+      "Pearl (2022)"
+    ]
+  },
+  {
+    "id": "the-bride-2026",
+    "source_path": "The Bride (2026) [2160p] [4K] [WEB] [5.1] [YTS.BZ]/The.Bride.2026.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.BZ].mkv",
+    "title": "The Bride!",
+    "year": 2026,
+    "genres": [
+      "Korku",
+      "Romantik",
+      "Bilim Kurgu"
+    ],
+    "cast": [
+      "Jessie Buckley",
+      "Christian Bale",
+      "Penélope Cruz"
+    ],
+    "poster": "posters/the-bride-2026.jpg",
+    "synopsis": "1930'ların Chicago'sunda geçen filmde, yüzyıl boyunca yalnızlık çeken Frankenstein'ın canavarı kendisine bir eş yaratması için cesur bir bilim insanından yardım ister. Öldürülen genç bir kadının bedenini yeniden hayata döndürdüklerinde, uyanan Gelin kendi iradesine ve öfkesine sahip benzersiz bir varlığa dönüşür. Bu beklenmedik diriliş, ikiliyi tehlikeli bir romantizm, suç dünyası ve polisle dolu amansız bir kovalamacanın içine sürükler.",
+    "similar": [
+      "Poor Things (2023)",
+      "Frankenstein (1931)",
+      "Bram Stoker's Dracula (1992)"
+    ]
+  },
+  {
+    "id": "the-dog-stars-2026",
+    "source_path": "The Dog Stars 2026/The.Dog.Stars.2026.2160p.WEB.H265-POKE.mkv",
+    "title": "The Dog Stars",
+    "year": 2026,
+    "genres": [
+      "Bilim Kurgu",
+      "Aksiyon",
+      "Gerilim"
+    ],
+    "cast": [
+      "Jacob Elordi",
+      "Josh Brolin",
+      "Margaret Qualley"
+    ],
+    "poster": "posters/the-dog-stars-2026.jpg",
+    "synopsis": "Yıkıcı bir salgının insanlığın büyük bölümünü yok etmesinin ardından, pilot Hig terk edilmiş bir havaalanında köpeği ve sert mizaçlı eski bir askerle birlikte hayatta kalmaya çalışır. Küçük uçağıyla çevreyi keşfe çıktığı günlerden birinde telsizde gizemli bir insan sesine rastlar. Bu umut verici sinyal, Hig'i başka hayatta kalanları bulmak için bilinmeze doğru tehlikeli bir yolculuğa çıkarır.",
+    "similar": [
+      "I Am Legend (2007)",
+      "The Road (2009)",
+      "A Quiet Place (2018)"
+    ]
+  },
+  {
+    "id": "the-drama-2026",
+    "source_path": "The Drama (2026) [2160p] [4K] [WEB] [5.1] [YTS.BZ]/The.Drama.2026.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.BZ].mkv",
+    "title": "The Drama",
+    "year": 2026,
+    "genres": [
+      "Romantik",
+      "Komedi",
+      "Dram"
+    ],
+    "cast": [
+      "Zendaya",
+      "Robert Pattinson",
+      "Alana Haim"
+    ],
+    "poster": "posters/the-drama-2026.jpg",
+    "synopsis": "Boston'da yaşayan mutlu nişanlı çift Emma ve Charlie, düğünlerine yalnızca bir hafta kala ilişkilerinin en büyük sınavıyla yüzleşir. Masalsı bir aşk yaşayan ikilinin hazırlıkları, geçmişe dair beklenmedik bir itirafın ortaya çıkmasıyla altüst olur. Tek bir hafta içinde gelişen bu kriz, çiftin birbirine duyduğu güveni ve geleceğe dair tüm planlarını sorgulatır.",
+    "similar": [
+      "Marriage Story (2019)",
+      "Gone Girl (2014)",
+      "The Worst Person in the World (2021)"
+    ]
+  },
+  {
+    "id": "the-final-girls-2015",
+    "source_path": "The Final Girls (2015) [1080p]/The.Final.Girls.2015.1080p.BluRay.x264.[YTS.AG].mp4",
+    "title": "The Final Girls",
+    "year": 2015,
+    "genres": [
+      "Korku",
+      "Komedi"
+    ],
+    "cast": [
+      "Taissa Farmiga",
+      "Malin Åkerman",
+      "Alexander Ludwig"
+    ],
+    "poster": "posters/the-final-girls-2015.jpg",
+    "synopsis": "Lise öğrencisi Max, ünlü bir korku filmi yıldızı olan annesinin ölüm yıl dönümünde arkadaşlarıyla birlikte onun 1986 yapımı kült filminin gösterimine gider. Salonda çıkan ani bir yangından kaçmak için perdeyi yırttıklarında, kendilerini gizemli bir şekilde filmin kurgusal dünyasının içinde bulurlar. Katil tarafından avlanan kamp danışmanlarının arasında sıkışan grup, hayatta kalmak için filmin genç kahramanıyla iş birliği yapmak zorundadır.",
+    "similar": [
+      "The Cabin in the Woods (2011)",
+      "Happy Death Day (2017)",
+      "Totally Killer (2023)"
+    ]
+  },
+  {
+    "id": "the-gallerist-2026",
+    "source_path": "The Gallerist (2026) [2160p] [4K] [WEB] [5.1] [YTS.GG - YTS.BZ]/The.Gallerist.2026.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.GG - YTS.BZ].mkv",
+    "title": "The Gallerist",
+    "year": 2026,
+    "genres": [
+      "Komedi",
+      "Gerilim",
+      "Suç"
+    ],
+    "cast": [
+      "Natalie Portman",
+      "Jenna Ortega",
+      "Zach Galifianakis"
+    ],
+    "poster": "posters/the-gallerist-2026.jpg",
+    "synopsis": "Miami'nin prestijli sanat fuarında kariyerini kurtarmaya çalışan hırslı galerici Polina, açılış sabahında talihsiz ve ölümcül bir kaza yaşar. Maddi iflas ve hapis korkusuyla köşeye sıkışan Polina ve asistanı, durumu gizlemek için çılgınca bir karar alır. Galerinin kapıları açıldığında ikili, zengin alıcılar, etkileyiciler ve polis arasında giderek büyüyen absürt bir aldatmaca oyununa sürüklenir.",
+    "similar": [
+      "The Menu (2022)",
+      "Triangle of Sadness (2022)",
+      "Knives Out (2019)"
+    ]
+  },
+  {
+    "id": "the-only-living-pickpocket-in-new-york-2026",
+    "source_path": "The Only Living Pickpocket In New York (2026) [2160p] [4K] [WEB] [5.1] [YTS.GG - YTS.BZ]/The.Only.Living.Pickpocket.In.New.York.2026.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.GG - YTS.BZ].mkv",
+    "title": "The Only Living Pickpocket in New York",
+    "year": 2026,
+    "genres": [
+      "Suç",
+      "Dram",
+      "Gerilim"
+    ],
+    "cast": [
+      "John Turturro",
+      "Giancarlo Esposito",
+      "Steve Buscemi"
+    ],
+    "poster": "posters/the-only-living-pickpocket-in-new-york-2026.jpg",
+    "synopsis": "Bronx'ta yaşayan eski usul yankesici Harry, nakit paranın yerini kartların aldığı modern New York'ta geçimini sağlamakta ve hasta eşine bakmakta zorlanır. Sıradan bir gününde, güçlü bir suç ailesinin varisinden yanlışlıkla çok değerli bir bellek çalar ve elden çıkarır. Hatasını fark eden Harry, tehlikeli bir intikamdan kurtulmak için zamana karşı şehir çapında amansız bir yarışa girer.",
+    "similar": [
+      "Uncut Gems (2019)",
+      "Good Time (2017)",
+      "After Hours (1985)"
+    ]
+  },
+  {
+    "id": "the-things-you-kill-2025",
+    "source_path": "Öldürdüğün Şeyler 2025/The.Things.You.Kill.2025.1080p.WEBRip.x264.AAC-[YTS.MX].mp4",
+    "title": "The Things You Kill",
+    "year": 2025,
+    "genres": [
+      "Gizem",
+      "Gerilim",
+      "Dram"
+    ],
+    "cast": [
+      "Ekin Koç",
+      "Erkan Kolçak Köstendil",
+      "Hazar Ergüçlü"
+    ],
+    "poster": "posters/the-things-you-kill-2025.jpg",
+    "synopsis": "Annesinin şüpheli ölümünün ardından derin bir keder ve şüpheye kapılan üniversite profesörü Ali, ailesindeki karanlık dengelerle yüzleşir. İntikam arzusuyla dolup taşan Ali, gizemli bahçıvanı Reza'yı soğukkanlı bir planın parçası olmaya zorlar. Geçmişe dair sırlar ve soruşturmalar derinleştikçe Ali, kendi vicdanının ve hafızasının labirentinde kaybolur.",
+    "similar": [
+      "Burning (2018)",
+      "Prisoners (2013)",
+      "Winter Sleep (2014)"
+    ]
+  },
+  {
+    "id": "the-ugly-stepsister-2025",
+    "source_path": "The Ugly Stepsister (2025) [2160p] [4K] [WEB] [5.1] [YTS.MX]/The.Ugly.Stepsister.2025.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.MX].mkv",
+    "title": "The Ugly Stepsister",
+    "year": 2025,
+    "genres": [
+      "Korku",
+      "Komedi",
+      "Dram"
+    ],
+    "cast": [
+      "Lea Myren",
+      "Thea Sofie Loch Næss",
+      "Ane Dahl Torp"
+    ],
+    "poster": "posters/the-ugly-stepsister-2025.jpg",
+    "synopsis": "Klasik Külkedisi masalına karanlık ve hicivli bir yorum getiren filmde, borç içindeki bir anne ailesini kurtarmak için kızı Elvira'yı yakışıklı prensle evlendirmeye karar verir. Ancak Elvira, zahmetsizce güzel olan üvey kız kardeşi Agnes'in gölgesinde kalmaktadır. Toplumun acımasız güzellik standartları altında ezilen Elvira, prensin kalbini kazanmak uğruna bedenini ve sınırlarını zorlayan ürkütücü bir yarışa sürüklenir.",
+    "similar": [
+      "The Substance (2024)",
+      "Black Swan (2010)",
+      "The Favourite (2018)"
+    ]
+  },
+  {
+    "id": "the-vanishing-1988",
+    "source_path": "The Vanishing (1988) [1080p] [BluRay] [YTS.MX]/The.Vanishing.1988.1080p.BluRay.x264.AAC-[YTS.MX].mp4",
+    "title": "The Vanishing",
+    "year": 1988,
+    "genres": [
+      "Gerilim",
+      "Gizem",
+      "Dram"
+    ],
+    "cast": [
+      "Gene Bervoets",
+      "Johanna ter Steege",
+      "Bernard-Pierre Donnadieu"
+    ],
+    "poster": "posters/the-vanishing-1988.jpg",
+    "synopsis": "Fransa'da tatilde olan Hollandalı çift Rex ve Saskia, kalabalık bir otoyol dinlenme tesisinde mola verir; ancak içeri giren Saskia geride hiçbir iz bırakmadan ortadan kaybolur. Aradan geçen üç yıla rağmen Rex, sevdiği kadına ne olduğunu öğrenme takıntısından kurtulamaz ve onu aramaya devam eder. Aynı sırada, sıradan bir kimya öğretmeni gibi görünen Raymond, kusursuz bir suç işleme arzusuyla bu kayboluşun karanlık merkezinde yer almaktadır.",
+    "similar": [
+      "Prisoners (2013)",
+      "Memories of Murder (2003)",
+      "Zodiac (2007)"
+    ]
+  },
+  {
+    "id": "vitoria-2025",
+    "source_path": "Vitoria (2025) [1080p] [WEBRip] [x265] [10bit] [YTS.GG - YTS.BZ]/Vitoria.2025.1080p.WEBRip.x265.10bit.AAC-[YTS.GG - YTS.BZ].mp4",
+    "title": "Vitória",
+    "year": 2025,
+    "genres": [
+      "Dram",
+      "Suç",
+      "Biyografi"
+    ],
+    "cast": [
+      "Fernanda Montenegro",
+      "Alan Rocha",
+      "Linn da Quebrada"
+    ],
+    "poster": "posters/vitoria-2025.jpg",
+    "synopsis": "Gerçek bir hikâyeden uyarlanan filmde, Rio de Janeiro'daki evinde yaşayan yaşlı Dona Nina, penceresinin hemen önündeki şiddet ve yolsuzluktan bıkmıştır. Büyük bir kişisel risk alarak aldığı kamerayla mahalledeki yasa dışı faaliyetleri gizlice kaydetmeye başlar. Kararlı bir gazetecinin de desteğiyle bu kayıtları adalete ulaştırarak tehlikeli bir suç ağına karşı tek başına mücadele eder.",
+    "similar": [
+      "I'm Still Here (2024)",
+      "City of God (2002)",
+      "Spotlight (2015)"
+    ]
+  },
+  {
+    "id": "whalefall-2026",
+    "source_path": "Whalefall (2026) [2160p] [4K] [WEB] [5.1] [YTS.GG - YTS.BZ]/Whalefall.2026.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.GG - YTS.BZ].mkv",
+    "title": "Whalefall",
+    "year": 2026,
+    "genres": [
+      "Gerilim",
+      "Dram",
+      "Macera"
+    ],
+    "cast": [
+      "Austin Abrams",
+      "Josh Brolin",
+      "Elisabeth Shue"
+    ],
+    "poster": "posters/whalefall-2026.jpg",
+    "synopsis": "Babasının trajik ölümünün ardından suçluluk duyan üniversite öğrencisi Jay, onun kayıp bedenini bulmak için tek başına tehlikeli bir dalış yapar. Okyanusun derinliklerinde dev bir mürekkep balığı ile devasa bir ispermeçet balinasının mücadelesinin ortasında kalan Jay, balina tarafından yutulur. Azalan oksijenle karanlıkta sıkışıp kalan genç adam, yüzeye çıkabilmek için babasının ona öğrettiği hayatta kalma derslerine sarılmak zorundadır.",
+    "similar": [
+      "127 Hours (2010)",
+      "The Shallows (2016)",
+      "Buried (2010)"
+    ]
+  },
+  {
+    "id": "you-can-see-everything-2026",
+    "source_path": "You Can See Everything (2026) [2160p] [4K] [WEB] [5.1] [YTS.GG - YTS.BZ]/You.Can.See.Everything.2026.2160p.4K.WEB.x265.10bit.AAC5.1-[YTS.GG - YTS.BZ].mkv",
+    "title": "You Can See Everything",
+    "year": 2026,
+    "genres": [
+      "Biyografi",
+      "Dram",
+      "Gizem"
+    ],
+    "cast": [
+      "Elizabeth Holmes",
+      "Nathan Fielder",
+      "Amanda Seyfried"
+    ],
+    "poster": "posters/you-can-see-everything-2026.jpg",
+    "synopsis": "Federal hapishaneye teslim olmadan 34 gün önce, tartışmalı girişimci Elizabeth Holmes günlük yaşamını kaydetmeleri için belgeselci bir ekibi hayatına davet eder. Başlangıçta sıradan bir portre olarak başlayan çekimler, yıllara yayılan ve gerçeklikle performansı iç içe geçiren karmaşık bir projeye dönüşür. Film, canlandırmalar ve gerçek görüntüler arasında gidip gelerek hakikat ile algı arasındaki ince çizgiyi sorgular.",
+    "similar": [
+      "The Social Network (2010)",
+      "Exit Through the Gift Shop (2010)",
+      "The Act of Killing (2012)"
+    ]
+  }
+];
+
+    const state = {
+      search: "",
+      genre: "",
+      year: "",
+      sort: "title-asc"
+    };
+
+    const tbody = document.getElementById("movies-tbody");
+    const emptyState = document.getElementById("empty-state");
+    const searchInput = document.getElementById("search-input");
+    const genreFilter = document.getElementById("genre-filter");
+    const yearFilter = document.getElementById("year-filter");
+    const sortSelect = document.getElementById("sort-select");
+    const resetBtn = document.getElementById("reset-btn");
+    const statTotal = document.getElementById("stat-total");
+    const statShown = document.getElementById("stat-shown");
+    const resultSummary = document.getElementById("result-summary");
+    const modal = document.getElementById("poster-modal");
+    const modalImg = document.getElementById("modal-img");
+    const modalCaption = document.getElementById("modal-caption");
+
+    function normalizeText(value) {
+      return String(value || "")
+        .toLocaleLowerCase("tr-TR")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function populateFilters() {
+      const genres = new Set();
+      const years = new Set();
+      MOVIES.forEach(m => {
+        (m.genres || []).forEach(g => genres.add(g));
+        if (m.year) years.add(m.year);
+      });
+
+      [...genres].sort((a, b) => a.localeCompare(b, "tr-TR")).forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = g;
+        genreFilter.appendChild(opt);
+      });
+
+      [...years].sort((a, b) => b - a).forEach(y => {
+        const opt = document.createElement("option");
+        opt.value = String(y);
+        opt.textContent = String(y);
+        yearFilter.appendChild(opt);
+      });
+    }
+
+    function getFilteredMovies() {
+      const q = normalizeText(state.search.trim());
+      const filtered = MOVIES.filter(m => {
+        if (state.genre && !(m.genres || []).includes(state.genre)) return false;
+        if (state.year && String(m.year) !== state.year) return false;
+        if (q) {
+          const haystack = normalizeText([
+            m.title,
+            m.year,
+            (m.genres || []).join(" "),
+            (m.cast || []).join(" "),
+            m.synopsis,
+            (m.similar || []).join(" ")
+          ].join(" "));
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const [field, dir] = state.sort.split("-");
+      filtered.sort((a, b) => {
+        let cmp = 0;
+        if (field === "year") {
+          cmp = (a.year || 0) - (b.year || 0);
+          if (cmp === 0) cmp = (a.title || "").localeCompare(b.title || "", "tr-TR");
+        } else {
+          cmp = (a.title || "").localeCompare(b.title || "", "tr-TR");
+        }
+        return dir === "desc" ? -cmp : cmp;
+      });
+
+      return filtered;
+    }
+
+    function updateSortHeaders() {
+      const [field, dir] = state.sort.split("-");
+      document.querySelectorAll("th.sortable").forEach(th => {
+        const ind = th.querySelector(".sort-ind");
+        if (th.dataset.sort === field) {
+          th.classList.add("sorted");
+          ind.textContent = dir === "asc" ? "▲" : "▼";
+        } else {
+          th.classList.remove("sorted");
+          ind.textContent = "";
+        }
+      });
+    }
+
+    function render() {
+      const list = getFilteredMovies();
+      statTotal.textContent = MOVIES.length;
+      statShown.textContent = list.length;
+      resultSummary.textContent =
+        list.length === MOVIES.length
+          ? `${MOVIES.length} film listeleniyor`
+          : `${MOVIES.length} filmden ${list.length} tanesi gösteriliyor`;
+
+      updateSortHeaders();
+
+      if (list.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      tbody.innerHTML = list.map(m => {
+        const safeTitle = escapeHtml(m.title);
+        const posterHtml = m.poster
+          ? `<img src="${escapeHtml(m.poster)}" alt="${safeTitle} afişi" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><span class="poster-fallback" style="display:none;">${safeTitle}</span>`
+          : `<span class="poster-fallback">${safeTitle}</span>`;
+
+        const genresHtml = (m.genres || [])
+          .map(g => `<button type="button" class="chip genre-chip" data-genre="${escapeHtml(g)}">${escapeHtml(g)}</button>`)
+          .join("");
+
+        const castHtml = (m.cast || []).slice(0, 3)
+          .map(actor => `<li>${escapeHtml(actor)}</li>`)
+          .join("");
+
+        const similarHtml = (m.similar || []).slice(0, 3)
+          .map(s => {
+            const cleanQuery = s.replace(/\s*\(\d{4}\)\s*$/, "");
+            return `<button type="button" class="similar-chip" data-similar="${escapeHtml(cleanQuery)}" title="Bu filme benzeyen diğer filmleri ara">${escapeHtml(s)}</button>`;
+          })
+          .join("");
+
+        return `
+          <tr>
+            <td class="col-poster">
+              <div class="poster-box" data-poster="${escapeHtml(m.poster || "")}" data-title="${safeTitle} (${escapeHtml(m.year)})">
+                ${posterHtml}
+              </div>
+            </td>
+            <td class="col-title">
+              <div class="movie-title">${safeTitle}</div>
+            </td>
+            <td class="col-year">${escapeHtml(m.year || "-")}</td>
+            <td class="col-genre">
+              <div class="chips">${genresHtml}</div>
+            </td>
+            <td class="col-cast" data-label="Oyuncular">
+              <ul class="cast-list">${castHtml}</ul>
+            </td>
+            <td class="col-synopsis" data-label="Konu (Spoiler Yok)">
+              ${escapeHtml(m.synopsis || "")}
+            </td>
+            <td class="col-similar" data-label="Benzediği Popüler Filmler">
+              <div class="similar-list">${similarHtml}</div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    searchInput.addEventListener("input", e => {
+      state.search = e.target.value;
+      render();
+    });
+
+    genreFilter.addEventListener("change", e => {
+      state.genre = e.target.value;
+      render();
+    });
+
+    yearFilter.addEventListener("change", e => {
+      state.year = e.target.value;
+      render();
+    });
+
+    sortSelect.addEventListener("change", e => {
+      state.sort = e.target.value;
+      render();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      state.search = "";
+      state.genre = "";
+      state.year = "";
+      state.sort = "title-asc";
+      searchInput.value = "";
+      genreFilter.value = "";
+      yearFilter.value = "";
+      sortSelect.value = "title-asc";
+      render();
+    });
+
+    document.querySelectorAll("th.sortable").forEach(th => {
+      th.addEventListener("click", () => {
+        const col = th.dataset.sort;
+        const [curField, curDir] = state.sort.split("-");
+        if (curField === col) {
+          state.sort = `${col}-${curDir === "asc" ? "desc" : "asc"}`;
+        } else {
+          state.sort = col === "year" ? "year-desc" : "title-asc";
+        }
+        sortSelect.value = state.sort;
+        render();
+      });
+    });
+
+    tbody.addEventListener("click", e => {
+      const genreBtn = e.target.closest(".genre-chip");
+      if (genreBtn) {
+        state.genre = genreBtn.dataset.genre;
+        genreFilter.value = state.genre;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const simBtn = e.target.closest(".similar-chip");
+      if (simBtn) {
+        state.search = simBtn.dataset.similar;
+        searchInput.value = state.search;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const posterBox = e.target.closest(".poster-box");
+      if (posterBox && posterBox.dataset.poster) {
+        modalImg.src = posterBox.dataset.poster;
+        modalCaption.textContent = posterBox.dataset.title || "";
+        modal.classList.add("open");
+      }
+    });
+
+    modal.addEventListener("click", () => {
+      modal.classList.remove("open");
+      modalImg.src = "";
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && modal.classList.contains("open")) {
+        modal.classList.remove("open");
+        modalImg.src = "";
+      }
+    });
+
+    populateFilters();
+    render();
+  </script>
+</body>
+</html>
