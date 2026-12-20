@@ -178,8 +178,10 @@
 
     .table-meta {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 6px 14px;
       margin-bottom: 10px;
       font-size: 0.86rem;
       color: var(--text-muted);
@@ -190,7 +192,8 @@
       background: var(--bg-elev);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      overflow: hidden;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       box-shadow: var(--shadow);
     }
 
@@ -267,8 +270,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: zoom-in;
       flex-shrink: 0;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+    }
+
+    button.poster-box {
+      cursor: zoom-in;
+    }
+
+    button.poster-box:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .poster-box img {
@@ -381,9 +395,10 @@
       border: 1px solid var(--similar-border);
       color: var(--similar-text);
       border-radius: 6px;
-      padding: 3px 8px;
+      padding: 4px 9px;
       font-size: 0.8rem;
       font-weight: 500;
+      text-align: left;
       cursor: pointer;
       transition: background 0.14s ease, border-color 0.14s ease;
     }
@@ -425,12 +440,37 @@
     }
 
     .modal-content {
+      position: relative;
       max-width: min(460px, 92vw);
       max-height: 88vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 10px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-close:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .modal-content img {
@@ -461,10 +501,8 @@
         grid-template-columns: 1fr 1fr;
       }
 
-      .controls .control-search {
-        grid-column: 1 / -1;
-      }
-
+      .controls .control-search,
+      .controls .control-sort,
       .controls .reset-btn {
         grid-column: 1 / -1;
       }
@@ -592,7 +630,15 @@
       .cast-list {
         flex-direction: row;
         flex-wrap: wrap;
-        gap: 4px 10px;
+        gap: 4px 6px;
+      }
+
+      .chip {
+        padding: 4px 9px;
+      }
+
+      .similar-chip {
+        padding: 5px 10px;
       }
 
       .cast-list li::after {
@@ -632,7 +678,7 @@
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.3-4.3"></path>
         </svg>
-        <input id="search-input" type="search" placeholder="Film adı, oyuncu, benzer popüler film veya konu ara..." />
+        <input id="search-input" type="search" placeholder="Film, oyuncu, benzer film veya konu ara..." />
       </div>
 
       <div class="control-group">
@@ -647,7 +693,7 @@
         </select>
       </div>
 
-      <div class="control-group">
+      <div class="control-group control-sort">
         <select id="sort-select" aria-label="Sıralama">
           <option value="title-asc">Ad (A → Z)</option>
           <option value="title-desc">Ad (Z → A)</option>
@@ -692,6 +738,7 @@
 
   <div class="modal-backdrop" id="poster-modal" role="dialog" aria-modal="true" aria-label="Afiş önizleme">
     <div class="modal-content">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Kapat">&times;</button>
       <img id="modal-img" src="" alt="" />
       <div class="modal-caption" id="modal-caption"></div>
     </div>
@@ -808,7 +855,7 @@
     "poster": "posters/happyend-2024.jpg",
     "synopsis": "Yakın gelecekteki Tokyo'da büyük bir deprem korkusu ve artan siyasi gerilim gölgesinde lise son sınıf öğrencisi bir grup arkadaş, elektronik müzik ve küçük şakalarla günlerini geçirir. Okul müdürüne yapılan bir şakanın ardından yönetimin yapay zekâ destekli katı bir gözetim sistemi kurması her şeyi değiştirir. Yakın dostlar Yuta ve Kou, artan baskı ve toplumsal önyargılar karşısında farklı yollar seçerken arkadaşlıkları zorlu bir sınavdan geçer.",
     "similar": [
-      "Kids Return (1996)",
+      "Dead Poets Society (1989)",
       "La Haine (1995)",
       "Monster (2023)"
     ]
@@ -944,7 +991,7 @@
     "poster": "posters/kung-fury-2015.jpg",
     "synopsis": "1985'te geçen bu absürt retro aksiyon filminde, doğaüstü dövüş yeteneklerine sahip Miami polisi Kung Fury, zaman yolculuğu yaparak polis merkezini basan Adolf Hitler'in peşine düşer. Bir bilgisayar korsanının zaman makinesiyle İkinci Dünya Savaşı'na gitmek isterken yaşanan bir aksilik onu Viking Çağı'na savurur. Kung Fury, günü kurtarmak için dinozorlardan tanrılara uzanan çılgın bir yolculukta Nazilere karşı savaşır.",
     "similar": [
-      "Turbo Kid (2015)",
+      "Scott Pilgrim vs. the World (2010)",
       "Deadpool (2016)",
       "Hot Fuzz (2007)"
     ]
@@ -1515,7 +1562,7 @@
     "similar": [
       "The Social Network (2010)",
       "Exit Through the Gift Shop (2010)",
-      "The Act of Killing (2012)"
+      "The Truman Show (1998)"
     ]
   }
 ];
@@ -1544,6 +1591,7 @@
     function normalizeText(value) {
       return String(value || "")
         .toLocaleLowerCase("tr-TR")
+        .replace(/ı/g, "i")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "");
     }
@@ -1601,14 +1649,13 @@
 
       const [field, dir] = state.sort.split("-");
       filtered.sort((a, b) => {
-        let cmp = 0;
         if (field === "year") {
-          cmp = (a.year || 0) - (b.year || 0);
-          if (cmp === 0) cmp = (a.title || "").localeCompare(b.title || "", "tr-TR");
-        } else {
-          cmp = (a.title || "").localeCompare(b.title || "", "tr-TR");
+          const ycmp = (a.year || 0) - (b.year || 0);
+          if (ycmp !== 0) return dir === "desc" ? -ycmp : ycmp;
+          return (a.title || "").localeCompare(b.title || "", "tr-TR");
         }
-        return dir === "desc" ? -cmp : cmp;
+        const tcmp = (a.title || "").localeCompare(b.title || "", "tr-TR");
+        return dir === "desc" ? -tcmp : tcmp;
       });
 
       return filtered;
@@ -1667,12 +1714,14 @@
           })
           .join("");
 
+        const posterWrapper = m.poster
+          ? `<button type="button" class="poster-box" data-poster="${escapeHtml(m.poster)}" data-title="${safeTitle} (${escapeHtml(m.year)})" aria-label="${safeTitle} afişini büyüt">${posterHtml}</button>`
+          : `<div class="poster-box">${posterHtml}</div>`;
+
         return `
           <tr>
             <td class="col-poster">
-              <div class="poster-box" data-poster="${escapeHtml(m.poster || "")}" data-title="${safeTitle} (${escapeHtml(m.year)})">
-                ${posterHtml}
-              </div>
+              ${posterWrapper}
             </td>
             <td class="col-title">
               <div class="movie-title">${safeTitle}</div>
@@ -1754,16 +1803,22 @@
       const simBtn = e.target.closest(".similar-chip");
       if (simBtn) {
         state.search = simBtn.dataset.similar;
+        state.genre = "";
+        state.year = "";
         searchInput.value = state.search;
+        genreFilter.value = "";
+        yearFilter.value = "";
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
 
-      const posterBox = e.target.closest(".poster-box");
+      const posterBox = e.target.closest("button.poster-box");
       if (posterBox && posterBox.dataset.poster) {
+        const caption = posterBox.dataset.title || "";
         modalImg.src = posterBox.dataset.poster;
-        modalCaption.textContent = posterBox.dataset.title || "";
+        modalImg.alt = `${caption} afişi`;
+        modalCaption.textContent = caption;
         modal.classList.add("open");
       }
     });
@@ -1771,12 +1826,14 @@
     modal.addEventListener("click", () => {
       modal.classList.remove("open");
       modalImg.src = "";
+      modalImg.alt = "";
     });
 
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && modal.classList.contains("open")) {
         modal.classList.remove("open");
         modalImg.src = "";
+        modalImg.alt = "";
       }
     });
 
