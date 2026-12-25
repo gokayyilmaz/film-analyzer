@@ -1,37 +1,37 @@
-# Film Arşivim (`film-analyzer`)
+# Film Analyzer (`film-analyzer`)
 
-Kişisel film arşivindeki filmleri tek bir ekranda listeleyen; **spoiler içermeyen kısa özetler**, afişler ve **benzer popüler film önerileri** sunan statik web uygulaması.
+A static web app that lists a personal movie archive in a single view, featuring **short spoiler-free synopses**, posters, and **similar popular movie recommendations**.
 
-🌐 **Canlı Site (GitHub Pages):** https://gokayyilmaz.github.io/film-analyzer/
+🌐 **Live Site (GitHub Pages):** https://gokayyilmaz.github.io/film-analyzer/
 
-## Özellikler
+## Features
 
-- **Hızlı arama:** Film adı, oyuncu, benzer film veya konu üzerinden anlık arama (Türkçe karakter uyumlu).
-- **Filtreleme:** Türe ve yıla göre filtreleme; benzer film veya tür etiketlerine tıklayarak hızlı filtreleme.
-- **Sıralama:** Film adı (`A → Z`, `Z → A`) ve yıl (`Yeni → Eski`, `Eski → Yeni`) sıralaması.
-- **Spoiler içermeyen özetler:** 36 filmin her biri için 3 kısa cümlelik, hızlı okunabilir açıklamalar.
-- **Afiş önizleme:** Afişlere tıklayarak büyük görsel modalında inceleme.
-- **Duyarlı arayüz:** Masaüstü, tablet ve mobil ekranlara uyumlu karanlık tema.
+- **Instant search:** Search by title, cast, similar movies, or synopsis (with Turkish character support).
+- **Filtering:** Filter by genre and year, or click any genre/similar-movie tag for quick filtering.
+- **Sorting:** Sort by title (`A → Z`, `Z → A`) and release year (`Newest → Oldest`, `Oldest → Newest`).
+- **Spoiler-free synopses:** Short, 3-sentence summaries for all 36 movies designed for quick scanning.
+- **Poster preview:** Click any poster to inspect it in a full-size modal view.
+- **Responsive dark UI:** Works smoothly across desktop, tablet, and mobile screens.
 
-## Proje Yapısı
+## Project Structure
 
 ```text
 .
-├── index.html   # Uygulama arayüzü, stiller, arama/filtreleme mantığı ve gömülü film verisi
-├── movies.json  # Film kataloğu verisi (36 film: ad, yıl, tür, oyuncu, özet, benzer filmler)
-└── posters/     # Film afiş görselleri
+├── index.html   # App UI, styles, search/filter logic, and embedded movie data
+├── movies.json  # Movie catalog data (36 movies: title, year, genres, cast, synopsis, similar)
+└── posters/     # Movie poster images
 ```
 
-## Yerelde Görüntüleme
+## Local Usage
 
-Herhangi bir kurulum veya derleme adımı gerekmez. Repoyu klonladıktan sonra doğrudan `index.html` dosyasını tarayıcıda açabilir veya yerel bir sunucu başlatabilirsiniz:
+No build step or dependencies are required. After cloning the repository, open `index.html` directly in your browser or serve it locally:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Ardından tarayıcıda `http://localhost:8000` adresini ziyaret edin.
+Then visit `http://localhost:8000`.
 
-## Geliştirme Notları
+## Roadmap & Notes
 
-Yeni fikirler ve iyileştirmeler [GitHub Issues](https://github.com/gokayyilmaz/film-analyzer/issues) üzerinden takip edilmektedir.
+Upcoming ideas and improvements are tracked in [GitHub Issues](https://github.com/gokayyilmaz/film-analyzer/issues).
